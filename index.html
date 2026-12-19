@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#081315">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23ff6b2c%22%2F%3E%3Cpath%20d%3D%22M8%2010h16M16%2010v13%22%20stroke%3D%22%23160a04%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preload" href="sora.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
 <style>
 @font-face{font-family:"Sora";src:url(sora.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{
@@ -206,6 +207,103 @@ dialog li .i{color:var(--accent);width:19px;height:19px}
   .contact{padding:32px 22px;border-radius:24px}
   dialog{margin-top:16px}
 }
+
+/* ---------- motion ----------
+   Looping animations only move or fade (cheap for the browser) and are paused
+   unless their block is on screen (.live is set by the script). */
+:root{--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace}
+body{overflow-x:clip}
+
+/* scroll progress */
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left}
+@supports(animation-timeline:scroll()){
+  .top::after{animation:grow linear both;animation-timeline:scroll(root)}
+}
+@keyframes grow{to{transform:scaleX(1)}}
+
+/* intro */
+.hero{position:relative;isolation:isolate}
+#net{position:absolute;z-index:-1;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);pointer-events:none}
+.syms{position:absolute;inset:0;z-index:-1;pointer-events:none;font:500 1.125rem var(--mono);color:var(--accent)}
+.syms span{position:absolute;opacity:.34;animation:drift 9s ease-in-out infinite alternate}
+.syms span:nth-child(even){color:#41d9e8;animation-duration:12s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translate(0,14px)}to{transform:translate(14px,-22px)}}
+.status span{position:relative}
+.status span::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:ping 2s ease-out infinite}
+@keyframes ping{from{opacity:.6;transform:scale(1)}to{opacity:0;transform:scale(2.8)}}
+.role{font:500 clamp(1rem,1.9vw,1.375rem)/1.5 var(--mono);letter-spacing:0;white-space:nowrap;max-width:none}
+.role .k{color:#41d9e8}.role .d{color:var(--mute)}.role .s{color:var(--accent)}
+.caret{display:inline-block;width:.55em;height:1.15em;margin-left:3px;vertical-align:-.2em;background:var(--accent);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* portrait: a ring that turns behind the photo */
+.portrait{position:relative;padding:5px;background:var(--line)}
+.portrait::before{content:"";position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;background:conic-gradient(#41d9e8,transparent 22%,transparent 50%,#ffd0ad 60%,transparent 82%,#41d9e8);animation:turn 9s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+.portrait .pic{position:relative;height:100%;border-radius:28px;overflow:hidden;background:var(--accent)}
+.portrait{transition:transform .25s ease-out;cursor:pointer}
+
+/* tech strip */
+.strip{overflow:hidden;border-block:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.strip ul{display:flex;width:max-content;animation:slide 45s linear infinite}
+.strip:hover ul{animation-play-state:paused!important}
+.strip li{display:flex;align-items:center;gap:12px;padding:22px 26px;font-weight:600;color:var(--mute);white-space:nowrap}
+.strip img{width:26px;height:26px;object-fit:contain}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* code window */
+.code{margin-top:32px;max-width:520px;border-radius:16px;background:var(--surface);overflow:hidden}
+.code header{display:flex;gap:7px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);font:400 .8125rem var(--mono);color:var(--mute)}
+.code header i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.code header i:nth-child(1){background:var(--accent)}.code header i:nth-child(2){background:#41d9e8}
+.code header span{margin-left:auto}
+.code pre{margin:0;padding:18px;font:400 .875rem/1.85 var(--mono);overflow-x:auto}
+.code .l{display:block;width:max-content}
+.code .k{color:#41d9e8}.code .s{color:#ffa571}.code .d{color:var(--mute)}
+
+/* hover */
+.project{position:relative;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.project::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(360px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-110%)}
+.btn .i{transition:transform .25s}
+.interests .i,.tags img{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){
+  .project:hover{transform:translateY(-5px)}
+  .project:hover::after{opacity:1}
+  .btn:hover::after{transform:translateX(110%);transition:transform .6s}
+  .btn:hover .i{transform:translateX(3px)}
+  .interests li:hover .i{transform:translateY(-4px) rotate(-8deg) scale(1.12)}
+  .tags li:hover img{transform:scale(1.22) rotate(-8deg)}
+}
+#confetti{position:fixed;inset:0;z-index:30;width:100%;height:100%;pointer-events:none}
+
+@media(prefers-reduced-motion:no-preference){
+  /* fade in on scroll; only when the script is running, so nothing can stay hidden */
+  .js .rv{opacity:0;transform:translateY(26px)}
+  .js .rv.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n,0)*70ms)}
+  .js .code .l{clip-path:inset(0 100% 0 0)}
+  .js .code.in .l{animation:type .55s steps(26,end) calc(var(--n)*.42s + .3s) forwards}
+  .js .rv.in .tags li,.js .rv.in .langs li{animation:pop .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--t,0)*60ms + .15s)}
+  .tags li:nth-child(2),.langs li:nth-child(2){--t:1}.tags li:nth-child(3),.langs li:nth-child(3){--t:2}.tags li:nth-child(4){--t:3}.tags li:nth-child(5){--t:4}.tags li:nth-child(6){--t:5}
+}
+@keyframes type{to{clip-path:inset(0 0 0 0)}}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.js .project.rv.in:hover{transform:translateY(-5px);transition-delay:0s;transition-duration:.3s}}
+
+/* off screen = paused */
+[data-loop]:not(.live),[data-loop]:not(.live) *,[data-loop]:not(.live) *::before,[data-loop]:not(.live) *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+
+@media(max-width:960px){.syms{display:none}}
+@media(max-width:720px){
+  .portrait .pic{border-radius:20px}
+  .strip li{padding:16px 18px;font-size:.9375rem}
+  .strip img{width:22px;height:22px}
+  .code pre{font-size:.75rem;padding:16px}
+}
 </style>
 </head>
 <body>
@@ -256,21 +354,24 @@ dialog li .i{color:var(--accent);width:19px;height:19px}
 </header>
 
 <main id="main">
-  <section class="hero wrap" id="top">
+  <section class="hero wrap" id="top" data-loop>
+    <div class="syms" aria-hidden="true"><span style="left:52%;top:9%">{ }</span><span style="left:59%;top:30%">=&gt;</span><span style="left:62%;top:74%">&lt;/&gt;</span><span style="left:47%;top:88%">[ ]</span><span style="left:30%;top:6%">&amp;&amp;</span><span style="left:-5%;top:52%">( )</span><span style="left:103%;top:24%">fn()</span><span style="left:103%;top:70%">;</span></div>
     <div class="intro">
       <p class="status"><span></span>Open to internships and IT positions</p>
       <h1>Tit Keumhen</h1>
-      <p class="role">Software developer in Phnom&nbsp;Penh, building apps and websites.</p>
-      <p class="lede">I am a third-year Computer Science student (Software Development) at Norton University, with a strong passion for technology.</p>
+      <p class="role"><span class="sr">Software Developer, Web Builder, Lifelong Learner</span><span aria-hidden="true"><span class="k">const</span> role <span class="d">=</span> <span class="s">"<span id="typed">Software Developer</span>"</span><span class="d">;</span><span class="caret"></span></span></p>
+      <p class="lede">Year-3 Computer Science student (Software Development) at Norton University in Phnom Penh, passionate about technology and building apps and web pages.</p>
       <div class="actions"><a class="btn solid" href="#projects">View projects<svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a class="btn" href="#contact"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Get in touch</a></div>
     </div>
-    <figure class="portrait"><img src="portrait.webp" width="560" height="700" alt="Portrait of Tit Keumhen in a dark suit and blue tie" fetchpriority="high"></figure>
+    <figure class="portrait"><div class="pic"><img src="portrait.webp" width="560" height="700" alt="Portrait of Tit Keumhen in a dark suit and blue tie" fetchpriority="high"></div></figure>
   </section>
 
+  <div class="strip" data-loop aria-hidden="true"><ul><li><img src="logos/html.svg" width="26" height="26" alt="">HTML</li><li><img src="logos/css.svg" width="26" height="26" alt="">CSS</li><li><img src="logos/javascript.svg" width="26" height="26" alt="">JavaScript</li><li><img src="logos/typescript.svg" width="26" height="26" alt="">TypeScript</li><li><img src="logos/react.svg" width="26" height="26" alt="">React</li><li><img src="logos/threejs.svg" width="26" height="26" alt="">Three.js</li><li><img src="logos/nodejs.svg" width="26" height="26" alt="">Node.js</li><li><img src="logos/express.svg" width="26" height="26" alt="">Express</li><li><img src="logos/python.svg" width="26" height="26" alt="">Python</li><li><img src="logos/fastapi.svg" width="26" height="26" alt="">FastAPI</li><li><img src="logos/postgresql.svg" width="26" height="26" alt="">PostgreSQL</li><li><img src="logos/git.svg" width="26" height="26" alt="">Git</li><li><img src="logos/vs-code.svg" width="26" height="26" alt="">VS Code</li><li><img src="logos/vercel.svg" width="26" height="26" alt="">Vercel</li><li><img src="logos/render.svg" width="26" height="26" alt="">Render</li><li><img src="logos/html.svg" width="26" height="26" alt="">HTML</li><li><img src="logos/css.svg" width="26" height="26" alt="">CSS</li><li><img src="logos/javascript.svg" width="26" height="26" alt="">JavaScript</li><li><img src="logos/typescript.svg" width="26" height="26" alt="">TypeScript</li><li><img src="logos/react.svg" width="26" height="26" alt="">React</li><li><img src="logos/threejs.svg" width="26" height="26" alt="">Three.js</li><li><img src="logos/nodejs.svg" width="26" height="26" alt="">Node.js</li><li><img src="logos/express.svg" width="26" height="26" alt="">Express</li><li><img src="logos/python.svg" width="26" height="26" alt="">Python</li><li><img src="logos/fastapi.svg" width="26" height="26" alt="">FastAPI</li><li><img src="logos/postgresql.svg" width="26" height="26" alt="">PostgreSQL</li><li><img src="logos/git.svg" width="26" height="26" alt="">Git</li><li><img src="logos/vs-code.svg" width="26" height="26" alt="">VS Code</li><li><img src="logos/vercel.svg" width="26" height="26" alt="">Vercel</li><li><img src="logos/render.svg" width="26" height="26" alt="">Render</li></ul></div>
+
   <section class="wrap" id="projects">
-    <h2>Projects</h2>
+    <h2 class="rv">Projects</h2>
     <div class="projects">
-      <article class="project big">
+      <article class="project rv big">
         <a class="shot" href="https://astra-explorer.vercel.app" target="_blank" rel="noopener" aria-label="Open ASTRA: Space Explorer"><img src="astra.webp" width="1192" height="900" alt="ASTRA home page: Explore the Universe, with a 3D Earth" loading="lazy" decoding="async"></a>
         <div class="body">
           <h3>ASTRA: Space Explorer</h3>
@@ -285,7 +386,7 @@ dialog li .i{color:var(--accent);width:19px;height:19px}
           <div class="actions"><a class="btn solid" href="https://astra-explorer.vercel.app" target="_blank" rel="noopener">Visit live site<svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg></a></div>
         </div>
       </article>
-      <article class="project">
+      <article class="project rv">
         <a class="shot" href="https://melodora.onrender.com" target="_blank" rel="noopener" aria-label="Open Melodora Music Center"><img src="melodora.webp" width="960" height="600" alt="Melodora home page: Discover the Sound of the World, with instrument categories" loading="lazy" decoding="async"></a>
         <div class="body">
           <h3>Melodora Music Center</h3>
@@ -300,7 +401,7 @@ dialog li .i{color:var(--accent);width:19px;height:19px}
           <div class="actions"><a class="btn" href="https://melodora.onrender.com" target="_blank" rel="noopener">Visit live site<svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg></a></div>
         </div>
       </article>
-      <article class="project">
+      <article class="project rv">
         <a class="shot" href="https://mazechallenge.vercel.app" target="_blank" rel="noopener" aria-label="Open Maze Challenge: Human vs AI"><img src="mazechallenge.webp" width="960" height="600" alt="Maze Challenge in play, with the player and the AI racing to the star" loading="lazy" decoding="async"></a>
         <div class="body">
           <h3>Maze Challenge: Human vs AI</h3>
@@ -315,7 +416,7 @@ dialog li .i{color:var(--accent);width:19px;height:19px}
           <div class="actions"><a class="btn" href="https://mazechallenge.vercel.app" target="_blank" rel="noopener">Play now<svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg></a><a class="btn quiet" href="https://github.com/keumhen18-ai/mazechallenge" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>Source code</a></div>
         </div>
       </article>
-      <article class="project mini">
+      <article class="project mini rv">
         <div class="body">
           <h3>Personal portfolio</h3>
           <p>This website: responsive, written in HTML, CSS and JavaScript, and deployed on Vercel.</p>
@@ -327,27 +428,28 @@ dialog li .i{color:var(--accent);width:19px;height:19px}
 
   <section class="wrap split" id="about">
     <div>
-      <h2>About me</h2>
+      <h2 class="rv">About me</h2>
       <p>I am hard-working, responsible and always eager to learn new things. I work well in a team, solve problems effectively and am committed to improving my skills.</p>
       <p>I am ready for an internship and open to IT technology positions.</p>
+      <div class="code rv" role="img" aria-label="Code snippet about Tit Keumhen"><header><i></i><i></i><i></i><span>tit.js</span></header><pre><code><span class="l" style="--n:0"><span class="k">const</span> dev <span class="d">= {</span></span><span class="l" style="--n:1">  school<span class="d">:</span> <span class="s">"Norton University"</span><span class="d">,</span></span><span class="l" style="--n:2">  year<span class="d">:</span> <span class="s">3</span><span class="d">,</span> city<span class="d">:</span> <span class="s">"Phnom Penh"</span><span class="d">,</span></span><span class="l" style="--n:3">  loves<span class="d">: [</span><span class="s">"code"</span><span class="d">,</span> <span class="s">"games"</span><span class="d">,</span> <span class="s">"music"</span><span class="d">],</span></span><span class="l" style="--n:4"><span class="d">};</span> <span class="d">// keep building</span></span></code></pre></div>
     </div>
     <div id="education">
-      <h2>Education</h2>
+      <h2 class="rv">Education</h2>
       <ol class="school">
-        <li><time>2024 – Present</time><h3>Computer Science (Software Development)</h3><p>Norton University, Phnom Penh, Year 3</p></li>
-        <li><time>2021 – 2024</time><h3>High School</h3><p>Hun Sen Kamchay Mear High School</p></li>
+        <li class="rv"><time>2024 – Present</time><h3>Computer Science (Software Development)</h3><p>Norton University, Phnom Penh, Year 3</p></li>
+        <li class="rv" style="--n:1"><time>2021 – 2024</time><h3>High School</h3><p>Hun Sen Kamchay Mear High School</p></li>
       </ol>
     </div>
   </section>
 
   <section class="wrap" id="skills">
-    <h2>Skills</h2>
+    <h2 class="rv">Skills</h2>
     <dl class="skills">
-      <div><dt>Frontend</dt><dd><ul class="tags" aria-label="Frontend"><li><img src="logos/html.svg" width="18" height="18" alt="" loading="lazy">HTML</li><li><img src="logos/css.svg" width="18" height="18" alt="" loading="lazy">CSS</li><li><img src="logos/javascript.svg" width="18" height="18" alt="" loading="lazy">JavaScript</li></ul></dd></div>
-      <div><dt>Tools</dt><dd><ul class="tags" aria-label="Tools"><li><img src="logos/git.svg" width="18" height="18" alt="" loading="lazy">Git</li><li><img src="logos/vs-code.svg" width="18" height="18" alt="" loading="lazy">VS Code</li><li><img src="logos/vercel.svg" width="18" height="18" alt="" loading="lazy">Vercel</li></ul></dd></div>
-      <div><dt>Office</dt><dd><ul class="tags" aria-label="Office"><li><img src="logos/word.svg" width="18" height="18" alt="" loading="lazy">Word</li><li><img src="logos/excel.svg" width="18" height="18" alt="" loading="lazy">Excel</li><li><img src="logos/powerpoint.svg" width="18" height="18" alt="" loading="lazy">PowerPoint</li></ul></dd></div>
-      <div><dt>Soft skills</dt><dd><ul class="tags" aria-label="Soft skills"><li>Problem-solving</li><li>Critical thinking</li><li>Teamwork</li><li>Hard-working</li><li>Patience</li></ul></dd></div>
-      <div id="languages"><dt>Languages</dt><dd><ul class="langs">
+      <div class="rv"><dt>Frontend</dt><dd><ul class="tags" aria-label="Frontend"><li><img src="logos/html.svg" width="18" height="18" alt="" loading="lazy">HTML</li><li><img src="logos/css.svg" width="18" height="18" alt="" loading="lazy">CSS</li><li><img src="logos/javascript.svg" width="18" height="18" alt="" loading="lazy">JavaScript</li></ul></dd></div>
+      <div class="rv"><dt>Tools</dt><dd><ul class="tags" aria-label="Tools"><li><img src="logos/git.svg" width="18" height="18" alt="" loading="lazy">Git</li><li><img src="logos/vs-code.svg" width="18" height="18" alt="" loading="lazy">VS Code</li><li><img src="logos/vercel.svg" width="18" height="18" alt="" loading="lazy">Vercel</li></ul></dd></div>
+      <div class="rv"><dt>Office</dt><dd><ul class="tags" aria-label="Office"><li><img src="logos/word.svg" width="18" height="18" alt="" loading="lazy">Word</li><li><img src="logos/excel.svg" width="18" height="18" alt="" loading="lazy">Excel</li><li><img src="logos/powerpoint.svg" width="18" height="18" alt="" loading="lazy">PowerPoint</li></ul></dd></div>
+      <div class="rv"><dt>Soft skills</dt><dd><ul class="tags" aria-label="Soft skills"><li>Problem-solving</li><li>Critical thinking</li><li>Teamwork</li><li>Hard-working</li><li>Patience</li></ul></dd></div>
+      <div class="rv" id="languages"><dt>Languages</dt><dd><ul class="langs">
         <li><svg class="flag" preserveAspectRatio="xMidYMid slice" aria-hidden="true" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#032EA1"/><rect y="5" width="30" height="10" fill="#E00025"/><g fill="#fff"><rect x="9" y="12.2" width="12" height="1.3"/><rect x="10.5" y="10.9" width="9" height="1.3"/><path d="M11 10.9V9.2l1-1.4 1 1.4v1.7zM14 10.9V6.4l1-1.8 1 1.8v4.5zM17 10.9V9.2l1-1.4 1 1.4v1.7z"/></g></svg><span><b>Khmer</b>Mother tongue</span></li>
         <li><svg class="flag" preserveAspectRatio="xMidYMid slice" aria-hidden="true" viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" stroke-width="2.4"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#C8102E" stroke-width="6"/></svg><span><b>English</b>Intermediate</span></li>
         <li><svg class="flag" aria-hidden="true" viewBox="0 0 30 20"><rect width="30" height="20" fill="#DE2910"/><polygon fill="#FFDE00" points="5.00,2.00 5.67,4.07 7.85,4.07 6.09,5.35 6.76,7.43 5.00,6.15 3.24,7.43 3.91,5.35 2.15,4.07 4.33,4.07"/><polygon fill="#FFDE00" points="10.26,1.03 10.30,1.76 11.00,1.95 10.32,2.21 10.36,2.93 9.90,2.37 9.22,2.63 9.62,2.02 9.16,1.46 9.86,1.64"/><polygon fill="#FFDE00" points="12.64,3.23 12.37,3.91 12.93,4.37 12.20,4.32 11.93,5.00 11.75,4.29 11.03,4.24 11.65,3.86 11.47,3.15 12.03,3.62"/><polygon fill="#FFDE00" points="12.94,6.66 12.37,7.11 12.62,7.79 12.01,7.38 11.44,7.83 11.64,7.13 11.04,6.72 11.76,6.70 11.97,6.00 12.21,6.68"/><polygon fill="#FFDE00" points="11.00,8.91 10.33,9.20 10.39,9.92 9.91,9.37 9.25,9.66 9.62,9.03 9.14,8.48 9.85,8.65 10.22,8.03 10.29,8.75"/></svg><span><b>Chinese</b>Intermediate</span></li>
@@ -356,21 +458,21 @@ dialog li .i{color:var(--accent);width:19px;height:19px}
   </section>
 
   <section class="wrap" id="interests">
-    <h2>Interests</h2>
+    <h2 class="rv">Interests</h2>
     <ul class="interests">
-      <li><svg class="i" aria-hidden="true"><use href="#i-lightbulb"/></svg><h3>Learning new technology</h3><p>Exploring new tools and ideas online.</p></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-brain-circuit"/></svg><h3>Artificial intelligence</h3><p>Exploring AI tools and following how AI is changing software development.</p></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-music"/></svg><h3>Music</h3><p>I post musical instrument videos on <a href="https://www.tiktok.com/" target="_blank" rel="noopener">TikTok</a>.</p></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-gamepad-2"/></svg><h3>Computer games</h3><p>How I unwind and recharge.</p></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-clapperboard"/></svg><h3>Watching movies</h3><p>Films are how I relax, and they inspire my creativity.</p></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><h3>Internet exploring</h3><p>Always curious about what is new online.</p></li>
+      <li class="rv" style="--n:0"><svg class="i" aria-hidden="true"><use href="#i-lightbulb"/></svg><h3>Learning new technology</h3><p>Exploring new tools and ideas online.</p></li>
+      <li class="rv" style="--n:1"><svg class="i" aria-hidden="true"><use href="#i-brain-circuit"/></svg><h3>Artificial intelligence</h3><p>Exploring AI tools and following how AI is changing software development.</p></li>
+      <li class="rv" style="--n:2"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg><h3>Music</h3><p>I post musical instrument videos on <a href="https://www.tiktok.com/" target="_blank" rel="noopener">TikTok</a>.</p></li>
+      <li class="rv" style="--n:0"><svg class="i" aria-hidden="true"><use href="#i-gamepad-2"/></svg><h3>Computer games</h3><p>How I unwind and recharge.</p></li>
+      <li class="rv" style="--n:1"><svg class="i" aria-hidden="true"><use href="#i-clapperboard"/></svg><h3>Watching movies</h3><p>Films are how I relax, and they inspire my creativity.</p></li>
+      <li class="rv" style="--n:2"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><h3>Internet exploring</h3><p>Always curious about what is new online.</p></li>
     </ul>
   </section>
 
   <section class="wrap" id="contact">
-    <div class="contact">
+    <div class="contact rv">
       <div>
-        <h2>Let’s work together</h2>
+        <h2 class="rv">Let’s work together</h2>
         <p>I am based in Phnom Penh, Cambodia, and looking for an internship or IT position, as well as collaborations. Feel free to reach me by phone or Telegram.</p>
       </div>
       <div class="ways">
@@ -488,6 +590,132 @@ $$('[data-copy]').forEach(b => {
     $('#say').textContent = ok ? b.dataset.copy + ' copied' : 'Could not copy. Select the text and copy it yourself.';
     setTimeout(() => { label.textContent = 'Copy'; }, 1600);
   };
+});
+
+/* ---------- motion ---------- */
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const watch = (els, fn, opt) => { const io = new IntersectionObserver(es => es.forEach(e => fn(e, io)), opt); els.forEach(x => io.observe(x)); };
+
+/* loops run only while their block is on screen */
+watch($$('[data-loop]'), e => e.target.classList.toggle('live', e.isIntersecting));
+
+/* fade in once; headings also "decode" */
+function decode(h) {
+  const text = h.textContent, chars = '01{}[]<>/;=#';
+  let f = 0;
+  h.setAttribute('aria-label', text);
+  const t = setInterval(() => {
+    f++;
+    h.textContent = [...text].map((c, i) => c === ' ' || i < f / 2 ? c : chars[Math.random() * chars.length | 0]).join('');
+    if (f >= text.length * 2) { h.textContent = text; h.removeAttribute('aria-label'); clearInterval(t); }
+  }, 35);
+}
+watch($$('.rv'), (e, io) => {
+  if (!e.isIntersecting) return;
+  io.unobserve(e.target);
+  e.target.classList.add('in');
+  if (!calm && e.target.tagName === 'H2') decode(e.target);
+}, { rootMargin: '0px 0px -8% 0px' });
+
+/* typing role, paused when the intro is off screen */
+const hero = $('.hero'), typed = $('#typed');
+if (!calm) {
+  const roles = ['Software Developer', 'Web Builder', 'Lifelong Learner'];
+  let r = 0, c = roles[0].length, back = true;
+  (function step() {
+    let wait = 400;
+    if (hero.classList.contains('live') && !document.hidden) {
+      c += back ? -1 : 1;
+      typed.textContent = roles[r].slice(0, c);
+      wait = back ? 35 : 75;
+      if (!back && c === roles[r].length) { back = true; wait = 1800; }
+      else if (back && c === 0) { back = false; r = (r + 1) % roles.length; wait = 300; }
+    }
+    setTimeout(step, wait);
+  })();
+}
+
+/* moving dots behind the intro: computers only, about 18 frames a second, stops off screen */
+if (!calm && mouse && innerWidth > 960) {
+  const cv = document.createElement('canvas'), x = cv.getContext('2d');
+  cv.id = 'net'; cv.setAttribute('aria-hidden', 'true'); hero.prepend(cv);
+  let W, H, dots = [], left = 0, on = false, mx = -999, my = -999;
+  const size = () => {
+    W = cv.width = cv.clientWidth; H = cv.height = cv.clientHeight; left = W * .5; /* keep clear of the text */
+    dots = Array.from({ length: Math.min(28, W / 50 | 0) }, () => ({ x: left + Math.random() * (W - left), y: Math.random() * H, vx: (Math.random() - .5) * .7, vy: (Math.random() - .5) * .7 }));
+  };
+  const draw = () => {
+    if (!hero.classList.contains('live') || document.hidden) { on = false; return; }
+    /* sleep between frames, so the browser isn't woken on every screen refresh */
+    setTimeout(() => requestAnimationFrame(draw), 50);
+    const colour = document.documentElement.style.getPropertyValue('--accent');
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#41d9e8'; x.strokeStyle = colour; x.lineWidth = 1;
+    /* lines are grouped into 3 strengths, so each frame needs only 3 strokes */
+    const near = [new Path2D(), new Path2D(), new Path2D()], pts = new Path2D();
+    dots.forEach((p, i) => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < left || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      pts.rect(p.x - 1.25, p.y - 1.25, 2.5, 2.5);
+      const link = (qx, qy) => {
+        const d = (p.x - qx) ** 2 + (p.y - qy) ** 2;
+        if (d < 22500) { const g = near[d < 5600 ? 0 : d < 12600 ? 1 : 2]; g.moveTo(p.x, p.y); g.lineTo(qx, qy); }
+      };
+      for (let j = i + 1; j < dots.length; j++) link(dots[j].x, dots[j].y);
+      if (mx > left) link(mx, my);
+    });
+    near.forEach((g, i) => { x.globalAlpha = [.34, .2, .09][i]; x.stroke(g); });
+    x.globalAlpha = .7; x.fill(pts);
+  };
+  const start = () => { if (!on) { on = true; requestAnimationFrame(draw); } };
+  let rt; size();
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 200); });
+  document.addEventListener('visibilitychange', start);
+  watch([hero], e => { if (e.isIntersecting) requestAnimationFrame(start); });
+  hero.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY - hero.getBoundingClientRect().top; }, { passive: true });
+  hero.addEventListener('pointerleave', () => { mx = my = -999; });
+}
+
+/* light that follows the mouse on project cards, tilt on the photo */
+const photo = $('.portrait');
+if (!calm && mouse) {
+  const follow = (el, fn) => {
+    let ev = null;
+    el.addEventListener('pointermove', e => {
+      if (!ev) requestAnimationFrame(() => { const b = el.getBoundingClientRect(); fn(ev.clientX - b.left, ev.clientY - b.top, b); ev = null; });
+      ev = e;
+    }, { passive: true });
+  };
+  $$('.project').forEach(p => follow(p, (x, y) => { p.style.setProperty('--x', x + 'px'); p.style.setProperty('--y', y + 'px'); }));
+  let over = false;
+  photo.addEventListener('pointerenter', () => { over = true; });
+  photo.addEventListener('pointerleave', () => { over = false; photo.style.transform = ''; });
+  follow(photo, (x, y, b) => { if (over) photo.style.transform = `perspective(900px) rotateY(${(x / b.width - .5) * 9}deg) rotateX(${(.5 - y / b.height) * 9}deg)`; });
+}
+
+/* confetti when the photo is clicked; the canvas is removed afterwards */
+photo.addEventListener('click', e => {
+  if (calm || $('#confetti')) return;
+  const cv = document.createElement('canvas'), x = cv.getContext('2d');
+  cv.id = 'confetti'; cv.width = innerWidth; cv.height = innerHeight; document.body.append(cv);
+  const cols = ['#ff6b2c', '#41d9e8', '#3ddc84', '#b39dfb', '#ffc857'];
+  const bits = Array.from({ length: 80 }, (_, i) => { const a = Math.random() * 6.28, s = 4 + Math.random() * 9; return { x: e.clientX, y: e.clientY, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, r: Math.random() * 6, w: 5 + Math.random() * 7, c: cols[i % 5] }; });
+  const t0 = performance.now(); let prev = t0;
+  requestAnimationFrame(function fall(now) {
+    const k = Math.min(3, (now - prev) / 16.7), age = (now - t0) / 1900; prev = now;
+    if (age >= 1) { cv.remove(); return; }
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.globalAlpha = Math.min(1, (1 - age) * 2);
+    bits.forEach(b => {
+      b.vy += .24 * k; b.x += b.vx * k; b.y += b.vy * k; b.r += .12 * k;
+      x.setTransform(Math.cos(b.r), Math.sin(b.r), -Math.sin(b.r), Math.cos(b.r), b.x, b.y);
+      x.fillStyle = b.c; x.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2);
+    });
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    requestAnimationFrame(fall);
+  });
 });
 </script>
 </body>
