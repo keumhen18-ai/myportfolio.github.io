@@ -37,6 +37,7 @@ button{cursor:pointer;border:0;background:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .skip{position:absolute;left:16px;top:-80px;z-index:20;padding:10px 16px;background:var(--ember);color:var(--coal);border-radius:4px}
 .skip:focus{top:12px}
+.tape i{font-style:normal}
 .k{color:var(--ember)}.s{color:var(--gold)}.d{color:var(--dim)}.f{color:var(--cy)}
 
 .band{width:min(1240px,100% - 48px);margin-inline:auto}
@@ -112,14 +113,21 @@ h1::after{color:var(--gold);clip-path:inset(56% 0 16% 0);animation:slip 6s linea
 .hud .bar{display:block;height:5px;margin:8px 0;padding:0;border-radius:3px;background:linear-gradient(90deg,var(--cy),var(--ember))}
 
 /* moving lines of code */
-.ticker,.tape{overflow:hidden;white-space:nowrap;border-block:1px solid var(--line);background:#0a0c0f}
-.ticker div,.tape div{display:flex;width:max-content;animation:slide 50s linear infinite;will-change:transform}
+.ticker{overflow:hidden;white-space:nowrap;border-block:1px solid var(--line);background:#0a0c0f}
+.ticker div,.tape p{display:flex;width:max-content;animation:slide 50s linear infinite;will-change:transform}
 .ticker span{padding:14px 0;font-size:.8125rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cy)}
 @keyframes slide{to{transform:translateX(-50%)}}
-.tape{margin:clamp(88px,11vw,150px) -2vw 0;rotate:-2deg;background:linear-gradient(90deg,#200e05,#0a0c0f 45%,#06191d)}
-.tape span{padding:.42em .5em;font:800 clamp(1.75rem,4.6vw,3.75rem)/1.1 var(--disp);color:var(--ember)}
-.tape span:nth-child(3n+2){color:#4a555d}
-.tape span:nth-child(3n){color:var(--cy)}
+/* two level rows: skills above, code below, moving opposite ways; the ends fade out */
+.tape{position:relative;margin-top:clamp(72px,9vw,124px);border-block:1px solid var(--line);background:#0a0c0f;overflow:hidden;white-space:nowrap}
+.tape::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0c0f,transparent 14%,transparent 86%,#0a0c0f)}
+.tape p{align-items:center}
+.tape span::after{content:"//";margin-inline:clamp(20px,2.2vw,32px);font:700 1em/1 var(--mono);letter-spacing:-.1em;color:var(--cy)}
+.tape .front p{height:clamp(64px,6.4vw,92px);animation-duration:60s}
+.tape .front span{font:800 clamp(1.125rem,2.1vw,1.875rem)/1 var(--disp);text-transform:uppercase;color:var(--ember)}
+.tape .back{border-top:1px solid var(--line)}
+.tape .back p{height:clamp(48px,4.2vw,60px);animation-duration:80s;animation-direction:reverse}
+.tape .back span{font-size:clamp(.875rem,1.1vw,1rem);line-height:1}
+.tape .back span::after{color:#4a555d}
 [data-loop]:not(.live) *,[data-loop]:not(.live) *::before,[data-loop]:not(.live) *::after{animation-play-state:paused!important}
 
 /* headings: the slashes slide in on first view */
@@ -201,7 +209,7 @@ section h2::before{content:"//";content:"//" / "";display:inline-block;margin-ri
 .interests p a{color:var(--cy);text-decoration:underline;text-underline-offset:3px}
 
 /* contact and footer */
-.contact{position:relative;isolation:isolate;overflow:clip;margin-top:clamp(64px,8vw,110px);padding-block:clamp(56px,7vw,100px);background:radial-gradient(ellipse 48% 46% at 22% 48%,#4a1f08,transparent 72%),radial-gradient(ellipse 40% 44% at 86% 56%,#07323a,transparent 72%)}
+.contact{position:relative;isolation:isolate;overflow:clip;padding-block:clamp(56px,7vw,100px);background:radial-gradient(ellipse 48% 46% at 22% 48%,#4a1f08,transparent 72%),radial-gradient(ellipse 40% 44% at 86% 56%,#07323a,transparent 72%)}
 section .contact h2,.contact h2{font-size:clamp(1.875rem,5.4vw,4.75rem);line-height:1.1;color:var(--ember);text-shadow:0 0 30px rgba(255,106,31,.45);text-wrap:balance}
 .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(40px,6vw,96px)}
 .cols>p{max-width:46ch;font-size:1rem;color:#d5cec1}
@@ -453,7 +461,7 @@ dialog li .i{color:var(--ember)}
     </ul>
   </section>
 
-  <div class="tape" data-loop aria-hidden="true"><div><span>&lt;/&gt;</span><span>{ }</span><span>=&gt;</span><span>&amp;&amp;</span><span>async</span><span>0x</span><span>git</span><span>[ ]</span><span>( )</span><span>const</span><span>!==</span><span>$_</span><span>&lt;/&gt;</span><span>{ }</span><span>=&gt;</span><span>&amp;&amp;</span><span>async</span><span>0x</span><span>git</span><span>[ ]</span><span>( )</span><span>const</span><span>!==</span><span>$_</span></div></div>
+  <div class="tape" data-loop aria-hidden="true"><div class="front"><p><span>React</span><span>TypeScript</span><span>Three.js</span><span>Python</span><span>FastAPI</span><span>Node.js</span><span>Express</span><span>PostgreSQL</span><span>JavaScript</span><span>HTML</span><span>CSS</span><span>Git</span><span>React</span><span>TypeScript</span><span>Three.js</span><span>Python</span><span>FastAPI</span><span>Node.js</span><span>Express</span><span>PostgreSQL</span><span>JavaScript</span><span>HTML</span><span>CSS</span><span>Git</span></p></div><div class="back"><p><span><i class="k">const</i> dev <i class="d">=</i> <i class="s">"Tit Keumhen"</i>;</span><span><i class="f">git</i> push origin main</span><span><i class="k">while</i> (learning) { <i class="f">build</i>(); }</span><span><i class="f">npm</i> run dev</span><span><i class="k">import</i> { useState } <i class="k">from</i> <i class="s">"react"</i>;</span><span><i class="k">await</i> <i class="f">ship</i>(idea);</span><span><i class="f">print</i>(<i class="s">"keep building"</i>)</span><span><i class="k">def</i> <i class="f">solve</i>(maze):</span><span><i class="k">SELECT</i> * <i class="k">FROM</i> projects;</span><span><i class="k">return</i> <i class="s">"Phnom Penh"</i>;</span><span><i class="k">const</i> dev <i class="d">=</i> <i class="s">"Tit Keumhen"</i>;</span><span><i class="f">git</i> push origin main</span><span><i class="k">while</i> (learning) { <i class="f">build</i>(); }</span><span><i class="f">npm</i> run dev</span><span><i class="k">import</i> { useState } <i class="k">from</i> <i class="s">"react"</i>;</span><span><i class="k">await</i> <i class="f">ship</i>(idea);</span><span><i class="f">print</i>(<i class="s">"keep building"</i>)</span><span><i class="k">def</i> <i class="f">solve</i>(maze):</span><span><i class="k">SELECT</i> * <i class="k">FROM</i> projects;</span><span><i class="k">return</i> <i class="s">"Phnom Penh"</i>;</span></p></div></div>
 
   <section class="contact" id="contact" data-loop>
     <div class="syms" aria-hidden="true"><span style="right:6%;top:12%;--z:3rem;--o:.4">{ }</span><span style="right:19%;top:22%;--z:1.75rem;--o:.4;--c:var(--gold)">=&gt;</span><span style="left:5%;bottom:10%;--z:2.5rem;--o:.35;--c:var(--ember)">&lt;/&gt;</span></div>
