@@ -12,20 +12,25 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23ff6a1f%22%2F%3E%3Cpath%20d%3D%22M8%2010h16M16%2010v13%22%20stroke%3D%22%23120a05%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@500;800&display=swap">
+<link rel="preload" as="image" href="intro-phone.webp" media="(max-width:540px) and (orientation:portrait)" fetchpriority="high">
+<!-- loaded on the side, so the film does not have to wait for the fonts -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@500;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@500;800&display=swap"></noscript>
 <script>
-/* play the opening film unless the visitor prefers less motion or data, or came back to the page */
+/* play the opening film on every visit, unless the visitor prefers less motion or data, or opened a link to a section */
 (d => {
   d.classList.add('js');
   const net = navigator.connection || {}, nav = performance.getEntriesByType('navigation')[0];
-  /* refresh: forget the section and the old scroll position, so the page opens at the top */
-  if (nav && nav.type === 'reload') {
+  /* refresh or coming back: forget the section and the old scroll position, so the page opens at the top */
+  if (nav && (nav.type === 'reload' || nav.type === 'back_forward')) {
     history.scrollRestoration = 'manual';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
   }
-  if (!(location.hash || net.saveData || /2g/.test(net.effectiveType) || (nav && nav.type === 'back_forward')
+  if (!(location.hash || net.saveData || /2g/.test(net.effectiveType)
     || matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('film-on', 'film-play');
+  /* browsers may keep the page as it was left and show it again: start afresh then too */
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 })(document.documentElement);
 </script>
 <style>
@@ -96,6 +101,13 @@ h3{font:500 1.0625rem/1.4 var(--disp);letter-spacing:.01em}
 .film img,.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 10%}
 .film::after{content:"";position:absolute;inset:0 0 auto;height:44px;background:linear-gradient(#000,transparent)}
 .film video{transition:opacity .6s}
+.film video.tall{inset:0;width:100%;height:100%;aspect-ratio:auto;object-position:50% 50%;transform:none!important;transition:opacity .6s!important}
+/* phones: the film's first picture, so there is no black screen while the film loads */
+@media (max-width:540px) and (orientation:portrait){.film-on .film{background:#000 url(intro-phone.webp) 50% 50%/cover no-repeat}.film-on .film::before{top:92%}}
+/* a small orange line while the film loads */
+.film::before{content:"";position:absolute;z-index:1;left:calc(50% - 60px);top:46%;width:120px;height:2px;opacity:0;background:linear-gradient(90deg,transparent,#ff8a24 30%,#ffd08a 50%,#ff8a24 70%,transparent)}
+.film-play .hero .film:not(.run)::before{animation:load 1.1s .15s ease-in-out infinite!important;animation-play-state:running!important}
+@keyframes load{0%{opacity:0;transform:scaleX(.1)}50%{opacity:1}100%{opacity:0;transform:scaleX(1.6)}}
 .film video.out{opacity:0}
 .film .loop{opacity:0}
 .film .loop.on{opacity:1}
@@ -383,11 +395,13 @@ dialog li .i{color:var(--ember)}
       const px = Math.max(innerWidth, innerHeight * 16 / 9) * devicePixelRatio;
       /* by screen; the real download speed is checked in start(), browsers' own estimates are unreliable */
       let size = /[23]g/.test(net.effectiveType) ? '720' : innerWidth <= 720 || px < 2100 ? '1080' : px < 3400 ? '1440' : '4k';
+      const tall = innerWidth <= 540 && innerHeight > innerWidth;
       let loop, soon, over = false, seen = true;
 
       const addLoop = () => {
         if (loop || still) return;
         loop = v.cloneNode();
+        loop.removeAttribute('style');
         loop.muted = loop.loop = true;
         loop.preload = 'auto';
         loop.className = 'loop';
@@ -426,24 +440,31 @@ dialog li .i{color:var(--ember)}
       const start = () => {
         v.muted = true;
         v.preload = 'auto';
-        v.src = 'intro-' + size + '.mp4';
+        v.classList.toggle('tall', tall);
+        v.src = tall ? 'intro-phone.mp4' : 'intro-' + size + '.mp4#t=0.3';
+        const began = performance.now();
+        let rests = false;                            /* some phones stop loading until the film is asked to play */
+        v.addEventListener('suspend', () => { rests = true; });
         const slow = setTimeout(finish, 5000);
-        /* still far from ready after a moment: switch to the light file instead of making people wait */
+        /* clearly too slow for this size: switch to the light file early instead of making people wait */
         const check = setTimeout(() => {
           const got = v.buffered.length ? v.buffered.end(v.buffered.length - 1) / v.duration : 0;
-          if (size !== '720' && v.paused && got < .28) { size = '720'; v.src = 'intro-720.mp4'; }
-        }, 1400);
-        /* start with a head of loaded film, so it never stutters */
-        const latest = performance.now() + 2500;      /* and once the early drawing at the end of the page is done */
+          if (!tall && size !== '720' && v.paused && got < .12) { size = '720'; v.src = 'intro-720.mp4#t=0.3'; }
+        }, 800);
+        /* start as soon as the rest will arrive in time, so it never stutters, and once the words are drawn */
+        const latest = began + (tall ? 2200 : 1200);  /* phones have a picture to look at meanwhile */
         const ready = setInterval(() => {
-          if (!over && !window.drawn && performance.now() < latest) return;
-          if (!over && (v.readyState < 4 || v.buffered.end(v.buffered.length - 1) < 1.6)) return;
+          const now = performance.now();
+          if (!over && !window.drawn && now < latest) return;
+          const got = v.buffered.length ? v.buffered.end(v.buffered.length - 1) : 0;
+          const rest = (v.duration - got) * (now - began) / 1000 / got;      /* seconds until all of it is here */
+          if (!over && !(rests || v.readyState > 2 && (got >= 1.6 || got >= .4 && rest < v.duration * .7))) return;
           clearInterval(ready);
           if (!over) v.play().catch(finish);
         }, 60);
         /* fetch the loop only once the film itself has arrived */
         const next = setInterval(() => { if (over || v.buffered.length && v.buffered.end(v.buffered.length - 1) > v.duration - .3) { clearInterval(next); addLoop(); } }, 250);
-        v.addEventListener('playing', () => { clearTimeout(slow); clearTimeout(check); setTimeout(finish, 10000); }, { once: true });
+        v.addEventListener('playing', () => { film.classList.add('run'); clearTimeout(slow); clearTimeout(check); setTimeout(finish, 10000); }, { once: true });
       };
       /* the loop rests whenever the opening is off screen */
       new IntersectionObserver(es => {
@@ -655,25 +676,34 @@ const watch = (els, fn, opt) => { const io = new IntersectionObserver(es => es.f
 watch($$('[data-loop]'), e => e.target.classList.toggle('live', e.isIntersecting));
 watch($$('section h2, .code'), (e, io) => { if (e.isIntersecting) { io.unobserve(e.target); e.target.classList.add('in'); } }, { rootMargin: '0px 0px -12% 0px' });
 
-/* a graphics card needs a moment the first time it draws each kind of card. Draw one of each now, hidden
-   behind the opening, so that moment is over before anyone scrolls */
+/* a graphics card needs a moment the first time it draws each kind of thing. Draw one of each unseen, behind
+   the opening: its words before the film starts, the cards one at a time after it */
 const early = document.createElement('div');
 early.className = 'early'; early.inert = true; early.setAttribute('aria-hidden', 'true');
-['.left', '.hud', '.scan', '.project.wide', '.project:nth-child(2)', '.half', '.code', '#skills .bento', '#education', '.interests', '.tape', '.contact'].forEach(q => {
+const draw = q => {
   const c = $(q).cloneNode(true);
   [c, ...$$('[id]', c)].forEach(x => x.removeAttribute('id'));
   $$('img', c).forEach(i => { i.loading = 'eager'; });
   early.append(c);
-});
+};
+const cards = ['.project.wide', '.project:nth-child(2)', '.half', '.code', '#skills .bento', '#education', '.interests', '.tape', '.contact'];
+['.left', '.hud', '.scan'].forEach(draw);
 $('.hero').prepend(early);
-setTimeout(() => early.remove(), 2500);
+const wait = setInterval(() => {
+  if (document.documentElement.classList.contains('film-play')) return;
+  clearInterval(wait);
+  setTimeout(function next() {
+    if (!cards.length) return setTimeout(() => early.remove(), 600);
+    draw(cards.shift()); setTimeout(next, 180);
+  }, document.documentElement.classList.contains('film-on') ? 2200 : 300);
+}, 100);
 /* drawing is done once frames have come smoothly for a moment */
 let last = performance.now(), calm = last;
 requestAnimationFrame(function look(now) {
   now = performance.now();
   if (now - last > 40) calm = now;
   last = now;
-  if (now - calm > 200) window.drawn = true; else requestAnimationFrame(look);
+  if (now - calm > 120) window.drawn = true; else requestAnimationFrame(look);
 });
 
 /* menu: button, Ctrl+K or / ; type to filter, arrows to move, Enter to open */
