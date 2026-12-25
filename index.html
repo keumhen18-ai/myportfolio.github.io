@@ -13,7 +13,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@500;800&display=swap">
-<script>document.documentElement.classList.add('js')</script>
+<script>
+/* play the opening film unless the visitor prefers less motion or data, or came back to the page */
+(d => {
+  d.classList.add('js');
+  const net = navigator.connection || {}, nav = performance.getEntriesByType('navigation')[0];
+  if (!(location.hash || net.saveData || /2g/.test(net.effectiveType) || (nav && nav.type === 'back_forward')
+    || matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('film-on', 'film-play');
+})(document.documentElement);
+</script>
 <style>
 :root{
   color-scheme:dark;
@@ -71,14 +79,25 @@ h3{font:500 1.0625rem/1.4 var(--disp);letter-spacing:.01em}
 .btn .i{width:17px;height:17px}
 
 /* ---------- opening scene ---------- */
-.hero{position:relative;isolation:isolate;overflow:clip;display:grid;align-items:center;min-height:max(660px,100svh);
-  background:radial-gradient(ellipse 46% 62% at 73% 42%,#b06f1b 0,#6d3f0d 34%,#2a1706 66%,transparent 100%),var(--bg)}
-.grid{position:absolute;inset:0;z-index:-3;opacity:.5;background:linear-gradient(#0d2b30 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,#0d2b30 1px,transparent 1px) 0 0/56px 56px}
-.grid::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 20%,var(--bg) 60%),linear-gradient(0deg,transparent 30%,var(--bg))}
-.glow{position:absolute;inset:0;z-index:-2;background:inherit;background:radial-gradient(ellipse 46% 62% at 73% 42%,#b06f1b 0,#6d3f0d 34%,rgba(42,23,6,.8) 66%,transparent 100%)}
-.me{position:absolute;z-index:-1;right:max(6%,calc((100% - 1300px)/2));bottom:0;height:min(88%,800px);aspect-ratio:560/749}
-.me img{width:100%;height:100%}
-.scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,var(--bg) 0,rgba(5,6,8,.5) 14%,transparent 34%),linear-gradient(90deg,rgba(5,6,8,.94) 0,rgba(5,6,8,.72) 32%,transparent 58%)}
+.hero{position:relative;isolation:isolate;overflow:clip;display:grid;align-items:center;min-height:max(660px,100svh);background:#000}
+.early{position:absolute;inset:0;z-index:-3;overflow:hidden;pointer-events:none}
+.early::after{content:"";position:absolute;inset:0;z-index:1;background:#000}
+.early *,.early *::before,.early *::after{animation:none!important;visibility:visible!important}
+.early .scan{top:200px!important}
+.early h1::before,.early h1::after{opacity:.9}
+.early>*{position:absolute!important;inset:0 auto auto 0;width:min(1240px,100%)}
+.film{position:absolute;inset:76px 0 0;z-index:-2;overflow:hidden;background:#000}
+.film img,.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 10%}
+.film::after{content:"";position:absolute;inset:0 0 auto;height:44px;background:linear-gradient(#000,transparent)}
+.film video{transition:opacity .6s}
+.film video.out{opacity:0}
+.film .loop{opacity:0}
+.film .loop.on{opacity:1}
+.film-on .film img{visibility:hidden}
+.skip-film{display:none;position:absolute;z-index:2;right:max(24px,calc((100% - 1240px)/2));bottom:56px}
+.film-play .skip-film{display:inline-flex}
+.film-play .scan{visibility:hidden}
+.scrim{position:absolute;inset:0;z-index:-1;transition:opacity .6s;pointer-events:none;background:linear-gradient(0deg,var(--bg) 0,rgba(5,6,8,.5) 14%,transparent 34%),linear-gradient(90deg,rgba(5,6,8,.94) 0,rgba(5,6,8,.72) 32%,transparent 58%)}
 .left{width:min(700px,60%);padding-block:112px 88px}
 .status{display:inline-flex;align-items:center;gap:12px;padding:7px 16px;border:1px solid #2a3238;border-radius:99px;background:#0b0f12;font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;color:#b9c2c8}
 .status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);animation:pulse 1.8s ease-in-out infinite}
@@ -96,16 +115,10 @@ h1::after{color:var(--gold);clip-path:inset(56% 0 16% 0);animation:slip 6s linea
 @keyframes roll{0%,29%{transform:none}33%,62%{transform:translateY(-25%)}66%,95%{transform:translateY(-50%)}100%{transform:translateY(-75%)}}
 .lede{margin:22px 0 30px;max-width:54ch;color:#c9c3b8}
 
-/* target ring on the photo */
-.ret{position:absolute;left:50%;top:44%;width:40%;aspect-ratio:1;margin:-20% 0 0 -20%;translate:0 0}
-.ret::before,.ret::after{content:"";position:absolute;inset:0;border:1px dashed var(--cy);border-radius:50%;opacity:.7;animation:spin 18s linear infinite}
-.ret::after{inset:-9%;border:1px solid transparent;border-top-color:var(--ember);border-bottom-color:var(--ember);animation:spin 9s linear infinite reverse}
-@keyframes spin{to{transform:rotate(1turn)}}
-.ret span{position:absolute;left:119%;top:4%;padding-left:10px;border-left:1px solid var(--cy);font-size:.75rem;line-height:1.75;letter-spacing:.08em;white-space:nowrap;text-transform:uppercase;color:var(--cy)}
-.scan{position:absolute;left:0;right:0;top:-120px;height:120px;pointer-events:none;background:linear-gradient(transparent,rgba(55,230,255,.12) 80%,rgba(55,230,255,.6) 99%,transparent);animation:scan 8s linear infinite;will-change:transform}
-@keyframes scan{to{transform:translateY(calc(max(660px,100svh) + 120px))}}
-.embers i{position:absolute;bottom:-8px;left:var(--x);width:var(--w,4px);height:var(--w,4px);border-radius:50%;background:var(--c,var(--gold));animation:ember var(--t,9s) linear var(--d,0s) infinite;will-change:transform}
-@keyframes ember{0%{opacity:0;transform:none}12%{opacity:.95}70%{opacity:.6}100%{opacity:0;transform:translate(var(--m,60px),-78vh)}}
+
+/* a line of orange light moves down the opening, then rests */
+.scan{position:absolute;left:0;right:0;top:-90px;height:80px;pointer-events:none;background:linear-gradient(90deg,transparent,#ff8a24 18%,#ffd08a 50%,#ff8a24 82%,transparent) 0 100%/100% 2px no-repeat,radial-gradient(60% 100% at 50% 100%,rgba(255,122,24,.3),transparent);animation:scan 9s cubic-bezier(.45,.05,.55,.95) infinite;will-change:transform}
+@keyframes scan{0%{transform:none;opacity:0}6%{opacity:1}58%{opacity:1}66%,100%{transform:translateY(calc(max(660px,100svh) + 100px));opacity:0}}
 .hud{position:absolute;right:max(24px,calc((100% - 1240px)/2));bottom:56px;width:300px;padding:18px 20px;border:1px solid #2a3238;border-radius:12px;background:#0a0e11;font-size:.8125rem;line-height:1.5}
 .hud div{display:flex;justify-content:space-between;gap:16px;padding-block:5px}
 .hud dt{color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
@@ -142,6 +155,7 @@ section h2::before{content:"//";content:"//" / "";display:inline-block;margin-ri
 .feats{display:grid;gap:11px;margin-top:22px;font-size:.875rem;line-height:1.6}
 .feats li{display:flex;gap:12px}
 .feats .i{margin-top:1px;color:var(--hi)}
+.project .solo{margin-top:8px;font-size:.8125rem;color:var(--gold)}
 .project .with{font-size:.8125rem;color:var(--dim)}
 .project .actions{margin-top:auto;padding-top:28px}
 .shot{display:block;margin:clamp(22px,2.8vw,40px) 0 0 clamp(22px,2.8vw,40px);border:1px solid #2a3238;border-width:1px 0 0 1px;border-radius:14px 0 0 0;overflow:hidden;aspect-ratio:16/10}
@@ -216,10 +230,13 @@ section .contact h2,.contact h2{font-size:clamp(1.875rem,5.4vw,4.75rem);line-hei
 .way{display:flex;align-items:center;gap:12px;padding-block:16px;border-top:1px solid #3a444b}
 .way>a{flex:1;font:500 clamp(1.125rem,2.3vw,1.75rem)/1.3 var(--disp);color:var(--gold)}
 .way>a:hover{color:var(--cy)}
+.way.mail>a{font-size:clamp(1rem,2vw,1.5rem)}
 .way small{display:block;margin-bottom:4px;font:400 .8125rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .way .btn{min-height:44px;padding:0 16px}
 .social{display:flex;flex-wrap:wrap;gap:12px;padding-top:22px;border-top:1px solid #3a444b}
-.foot{position:relative;padding:26px max(24px,calc((100% - 1240px)/2)) calc(26px + env(safe-area-inset-bottom,0px));color:var(--dim);font-size:.8125rem}
+.foot{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 48px;padding:26px max(24px,calc((100% - 1240px)/2)) calc(26px + env(safe-area-inset-bottom,0px));color:var(--dim);font-size:.8125rem}
+.credit{max-width:68ch;line-height:1.6}
+.credit b{color:var(--gold);font-weight:400}
 .foot::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--ember),var(--cy))}
 
 /* menu */
@@ -239,19 +256,22 @@ dialog li .i{color:var(--ember)}
 
 /* motion on load and on first view, each played once */
 @media(prefers-reduced-motion:no-preference){
-  .left>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards}
-  .left>:nth-child(2){animation-delay:.08s}.left>:nth-child(3){animation-delay:.16s}.left>:nth-child(n+4){animation-delay:.24s}
-  .me img{animation:fade 1.2s ease-out backwards}
+  .left>*{animation:rise .7s var(--w,0s) cubic-bezier(.2,.7,.2,1) backwards}
+  .left>h1,.left>.role{animation-name:wipe;animation-duration:.9s}
+  .left>:nth-child(1){--w:0s}.left>:nth-child(2){--w:.2s}.left>:nth-child(3){--w:.55s}.left>:nth-child(4){--w:.8s}.left>:nth-child(5){--w:1s}
+  .hud{animation:rise .7s 1.15s cubic-bezier(.2,.7,.2,1) backwards}
+  .film-play .hero *,.film-play .hero *::before,.film-play .hero *::after,.film-play .ticker *{animation-play-state:paused!important}
   .js .code .l::after{content:"";position:absolute;inset:0 -4px;background:#0e1216}
   .js .code.in .l::after{transform:translateX(103%);animation:type .6s steps(24,end) calc(var(--n)*.45s + .2s) backwards}
   .js section h2:not(.in)::before{opacity:0;transform:translateX(-.8em)}
 }
 @keyframes type{from{transform:none}}
+@keyframes wipe{from{clip-path:inset(-40px 100% -40px -40px);transform:translateX(-28px)}to{clip-path:inset(-40px -40px -40px -40px);transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
-@keyframes fade{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.scan,.embers{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.scan{display:none}}
 
 .narrow{display:none}
+@media(min-width:721px){.film-play .scrim{opacity:0}}
 @media(max-width:1000px){
   .hero{min-height:760px;grid-template-rows:1fr auto}
   .hud{position:relative;right:auto;bottom:auto;width:auto;margin:0 24px 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
@@ -259,9 +279,8 @@ dialog li .i{color:var(--ember)}
   .contact .syms,.half .syms :nth-child(n+3){display:none}
   .left{width:66%}
   .left{padding-block:104px 40px}
-  .me{right:-7%;bottom:90px;height:570px}
-  @keyframes scan{to{transform:translateY(860px)}}
-  .ret span{display:none}
+  .film img,.film video{object-position:60% 10%}
+  .lede{max-width:40ch}
   .half,.half+.half,.code,.skill,.skill:nth-child(1),.skill:nth-child(2){grid-column:1/-1}
   .wide{grid-template-columns:minmax(0,1fr)}
   .wide .shot{order:0;min-height:0;aspect-ratio:16/10}
@@ -271,11 +290,16 @@ dialog li .i{color:var(--ember)}
   .band{width:calc(100% - 32px)}
   .top nav,.full{display:none}.narrow{display:block}
   .top{padding-left:20px}
-  .hero{display:block;min-height:0;padding-bottom:28px;background:radial-gradient(ellipse 90% 330px at 50% 270px,#b06f1b 0,#6d3f0d 38%,#2a1706 70%,transparent 100%),var(--bg)}
-  .glow,.grid{display:none}
-  .scrim{height:560px;background:linear-gradient(0deg,var(--bg) 4%,rgba(5,6,8,.75) 22%,transparent 48%)}
-  .me{right:50%;translate:50% 0;top:72px;bottom:auto;height:480px}
-  .left{width:100%;padding:404px 0 0}
+  .hero{display:block;min-height:0;padding-bottom:28px;--h:min(115vw,620px)}
+  .film{inset:76px 0 auto;height:var(--h)}
+  .film::after{height:28px}
+  .film img,.film video{inset:0 auto auto 50%;width:auto;height:100%;aspect-ratio:16/9;max-width:none;transform:translateX(-70%)}
+  .film-on .film:not(.pan) video{transform:translateX(-47%)}
+  .film video{transition:opacity .6s,transform .7s ease-in-out}
+  .scrim{inset:75px 0 auto;height:calc(var(--h) + 2px);background:linear-gradient(0deg,#000 2%,rgba(0,0,0,.7) 20%,transparent 42%)}
+  .left{width:100%;padding:calc(var(--h) + 12px) 0 0}
+  .skip-film{right:auto;left:16px;bottom:auto;top:calc(var(--h) + 104px)}
+  @keyframes scan{0%{transform:none;opacity:0}6%{opacity:1}54%{opacity:1}64%,100%{transform:translateY(calc(min(115vw,620px) + 92px));opacity:0}}
   h1{font-size:9vw;margin:18px 0 20px}
   .status{font-size:.75rem;letter-spacing:.02em;padding-inline:13px}
   .role{padding-left:14px;font-size:clamp(.8125rem,4.1vw,1rem)}
@@ -291,6 +315,7 @@ dialog li .i{color:var(--ember)}
   .btn{letter-spacing:.07em}
   dialog{margin-top:16px}
 }
+@media(max-width:350px){.code{font-size:.7rem}.code pre{padding-inline:18px}}
 </style>
 </head>
 <body>
@@ -339,10 +364,101 @@ dialog li .i{color:var(--ember)}
 
 <main id="main">
   <div class="hero" id="top" data-loop>
-    <div class="glow" aria-hidden="true"></div><div class="grid" aria-hidden="true"></div>
-    <div class="me"><img src="portrait.webp" width="560" height="749" alt="Portrait of Tit Keumhen in a dark suit and blue tie" fetchpriority="high"><div class="ret" aria-hidden="true"><span>Subject T. Keumhen<br>Year 3<br>Open to work</span></div></div>
+    <div class="film" id="film">
+      <img src="intro-end.webp" width="1920" height="1080" alt="Tit Keumhen in glasses and a red caped hero costume, standing in warm firelight with drifting sparks">
+      <video muted playsinline disablepictureinpicture disableremoteplayback preload="none" aria-hidden="true" tabindex="-1"></video>
+    </div>
+    <script>
+    /* the film plays once, eases into slow motion, then carries on as a quiet loop that starts on the same frame */
+    (() => {
+      const d = document.documentElement, film = document.getElementById('film'), v = film.querySelector('video');
+      const net = navigator.connection || {};
+      const still = net.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const px = Math.max(innerWidth, innerHeight * 16 / 9) * devicePixelRatio;
+      /* by screen; the real download speed is checked in start(), browsers' own estimates are unreliable */
+      let size = /[23]g/.test(net.effectiveType) ? '720' : innerWidth <= 720 || px < 2100 ? '1080' : px < 3400 ? '1440' : '4k';
+      let loop, soon, over = false, seen = true;
+
+      const addLoop = () => {
+        if (loop || still) return;
+        loop = v.cloneNode();
+        loop.muted = loop.loop = true;
+        loop.preload = 'auto';
+        loop.className = 'loop';
+        loop.src = 'loop-' + size + '.mp4';
+        v.before(loop);
+      };
+      const reveal = () => d.classList.remove('film-play');
+      const finish = () => {
+        if (over) return;
+        over = true; reveal();
+        addLoop();
+        removeEventListener('scroll', onScroll);
+        const swap = () => {
+          d.classList.remove('film-on');
+          v.classList.add('out');
+          setTimeout(() => { v.removeAttribute('src'); v.load(); v.remove(); }, 900);
+        };
+        if (!loop) return swap();
+        const early = !v.ended;                       /* skipped: show the still at once, the loop fades in over it */
+        if (early) swap();
+        const light = setInterval(() => {
+          const q = loop.getVideoPlaybackQuality ? loop.getVideoPlaybackQuality() : 0;
+          if (!q || q.totalVideoFrames < 180) return;
+          clearInterval(light);
+          if (size !== '720' && q.droppedVideoFrames > q.totalVideoFrames * .2) {
+            const at = loop.currentTime;
+            size = '720'; loop.src = 'loop-720.mp4'; loop.currentTime = at;
+            if (seen) loop.play().catch(() => {});
+          }
+        }, 1000);
+        loop.addEventListener('playing', () => { loop.classList.add('on'); if (!early) swap(); }, { once: true });
+        loop.addEventListener('error', () => { loop.remove(); if (!early) swap(); }, { once: true });
+        if (seen) loop.play().catch(swap);
+      };
+      const onScroll = () => { if (scrollY > innerHeight * .5) finish(); };
+      const start = () => {
+        v.muted = true;
+        v.preload = 'auto';
+        v.src = 'intro-' + size + '.mp4';
+        const slow = setTimeout(finish, 5000);
+        /* still far from ready after a moment: switch to the light file instead of making people wait */
+        const check = setTimeout(() => {
+          const got = v.buffered.length ? v.buffered.end(v.buffered.length - 1) / v.duration : 0;
+          if (size !== '720' && v.paused && got < .28) { size = '720'; v.src = 'intro-720.mp4'; }
+        }, 1400);
+        /* start with a head of loaded film, so it never stutters */
+        const latest = performance.now() + 2500;      /* and once the early drawing at the end of the page is done */
+        const ready = setInterval(() => {
+          if (!over && !window.drawn && performance.now() < latest) return;
+          if (!over && (v.readyState < 4 || v.buffered.end(v.buffered.length - 1) < 1.6)) return;
+          clearInterval(ready);
+          if (!over) v.play().catch(finish);
+        }, 60);
+        /* fetch the loop only once the film itself has arrived */
+        const next = setInterval(() => { if (over || v.buffered.length && v.buffered.end(v.buffered.length - 1) > v.duration - .3) { clearInterval(next); addLoop(); } }, 250);
+        v.addEventListener('playing', () => { clearTimeout(slow); clearTimeout(check); setTimeout(finish, 10000); }, { once: true });
+      };
+      /* the loop rests whenever the opening is off screen */
+      new IntersectionObserver(es => {
+        seen = es[es.length - 1].isIntersecting;
+        if (over && loop) seen ? loop.play().catch(() => {}) : loop.pause();
+      }).observe(film);
+      window.skipFilm = finish;
+      if (!d.classList.contains('film-on')) return still ? v.remove() : finish();
+      v.addEventListener('timeupdate', () => {
+        if (v.currentTime > 2.8) film.classList.add('pan');
+        /* the words arrive over the last 1.2 seconds, while the figure settles */
+        const left = v.duration - v.currentTime;
+        if (!soon && left < 1.6) soon = setTimeout(reveal, Math.max(0, left - 1.2) * 1000);
+      });
+      v.addEventListener('ended', finish);
+      v.addEventListener('error', () => { if (!over) finish(); });
+      addEventListener('scroll', onScroll, { passive: true });
+      document.hidden ? document.addEventListener('visibilitychange', start, { once: true }) : start();
+    })();
+    </script>
     <div class="scrim" aria-hidden="true"></div>
-    <div class="embers" aria-hidden="true"><i style="--x:47%;--t:10s;--d:-1s;--m:70px;--w:4px;--c:#ffc46b"></i><i style="--x:54%;--t:8s;--d:-5s;--m:-50px;--w:3px;--c:#ff6a1f"></i><i style="--x:69%;--t:9s;--d:-3s;--m:60px;--w:3px;--c:#ffe0a8"></i><i style="--x:84%;--t:8.5s;--d:-2s;--m:40px;--w:5px;--c:#ff6a1f"></i><i style="--x:91%;--t:10.5s;--d:-9s;--m:-60px;--w:3px;--c:#ffc46b"></i><i style="--x:96%;--t:9.5s;--d:-4s;--m:-90px;--w:4px;--c:#ff6a1f"></i></div>
     <div class="scan" aria-hidden="true"></div>
     <div class="band"><div class="left">
       <p class="status">Open to internships and IT positions</p>
@@ -351,6 +467,7 @@ dialog li .i{color:var(--ember)}
       <p class="lede">Year-3 Computer Science student (Software Development) at Norton University in Phnom Penh, passionate about technology and building apps and web pages.</p>
       <div class="actions"><a class="btn main" href="#projects">View projects<svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a class="btn" href="#contact">Get in touch</a></div>
     </div></div>
+    <button class="btn line skip-film" type="button" onclick="skipFilm()">Skip intro<svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     <dl class="hud">
       <div><dt>School</dt><dd>Norton University</dd></div>
       <div><dt>Year</dt><dd>3</dd></div>
@@ -368,6 +485,7 @@ dialog li .i{color:var(--ember)}
         <a class="shot" href="https://astra-explorer.vercel.app" target="_blank" rel="noopener" aria-label="Open ASTRA: Space Explorer"><img src="astra.webp" width="1192" height="900" alt="ASTRA home page: Explore the Universe, with a 3D Earth" loading="lazy" decoding="async"></a>
         <div class="body">
           <h3>ASTRA: Space Explorer</h3>
+          <p class="solo">Solo project, designed and built by me</p>
           <p>A full-stack platform for exploring space and learning the science behind it. Visitors explore planets, stars and galaxies in real-time 3D, compare worlds using NASA data, and take short courses. The site can be switched between English and Khmer.</p>
           <ul class="feats">
             <li><svg class="i" aria-hidden="true"><use href="#i-orbit"/></svg><span>Interactive 3D Solar System with time controls and search</span></li>
@@ -383,6 +501,7 @@ dialog li .i{color:var(--ember)}
         <a class="shot" href="https://melodora.onrender.com" target="_blank" rel="noopener" aria-label="Open Melodora Music Center"><img src="melodora.webp" width="960" height="600" alt="Melodora home page: Discover the Sound of the World, with instrument categories" loading="lazy" decoding="async"></a>
         <div class="body">
           <h3>Melodora Music Center</h3>
+          <p class="solo">Solo project, designed and built by me</p>
           <p>A full-stack online shop for Khmer and world musical instruments in Phnom Penh. Customers browse, order and pay online, and book lessons and courses; admins manage products, stock, orders and messages.</p>
           <ul class="feats">
             <li><svg class="i" aria-hidden="true"><use href="#i-shopping-cart"/></svg><span>Online shop with cart, orders and an admin dashboard</span></li>
@@ -398,6 +517,7 @@ dialog li .i{color:var(--ember)}
         <a class="shot" href="https://mazechallenge.vercel.app" target="_blank" rel="noopener" aria-label="Open Maze Challenge: Human vs AI"><img src="mazechallenge.webp" width="960" height="600" alt="Maze Challenge in play, with the player and the AI racing to the star" loading="lazy" decoding="async"></a>
         <div class="body">
           <h3>Maze Challenge: Human vs AI</h3>
+          <p class="solo">Solo project, designed and built by me</p>
           <p>A browser game where you race an AI through a random maze; first to the star wins. I first built it as a Python desktop app with PyQt6, then rebuilt it for the web with HTML Canvas and JavaScript.</p>
           <ul class="feats">
             <li><svg class="i" aria-hidden="true"><use href="#i-swords"/></svg><span>Race an AI that solves the maze with breadth-first search</span></li>
@@ -423,7 +543,7 @@ dialog li .i{color:var(--ember)}
       <p class="big">I am hard-working, responsible and always eager to learn new things. I work well in a team, solve problems effectively and am committed to improving my skills.</p>
       <p>I am ready for an internship and open to IT technology positions.</p>
     </div>
-    <div class="code panel" aria-hidden="true" data-loop><header><i></i><i></i><i></i><span>tit.js</span></header><pre><span class="l" style="--n:0"><span class="k">const</span> dev <span class="d">= {</span></span><span class="l" style="--n:1">  school<span class="d">:</span> <span class="s">"Norton University"</span><span class="d">,</span></span><span class="l" style="--n:2">  year<span class="d">:</span> <span class="s">3</span><span class="d">,</span> city<span class="d">:</span> <span class="s">"Phnom Penh"</span><span class="d">,</span></span><span class="l" style="--n:3">  loves<span class="d">: [</span><span class="s">"code"</span><span class="d">,</span> <span class="s">"games"</span><span class="d">,</span> <span class="s">"music"</span><span class="d">],</span></span><span class="l" style="--n:4"><span class="d">};</span> <span class="d">// keep building</span><i class="caret"></i></span></pre></div>
+    <div class="code panel" aria-hidden="true" data-loop><header><i></i><i></i><i></i><span>tit.js</span></header><pre><span class="l" style="--n:0"><span class="k">const</span> dev <span class="d">= {</span></span><span class="l" style="--n:1">  school<span class="d">:</span> <span class="s">"Norton University"</span><span class="d">,</span></span><span class="l" style="--n:2">  year<span class="d">:</span> <span class="s">3</span><span class="d">,</span> city<span class="d">:</span> <span class="s">"Phnom Penh"</span><span class="d">,</span></span><span class="l" style="--n:3">  loves<span class="d">: [</span><span class="s">"code"</span><span class="d">,</span> <span class="s">"games"</span><span class="d">,</span> <span class="s">"music"</span><span class="d">],</span></span><span class="l" style="--n:4">  likes<span class="d">:</span> <span class="s">"Doctor Strange"</span><span class="d">,</span></span><span class="l" style="--n:5"><span class="d">};</span> <span class="d">// keep building</span><i class="caret"></i></span></pre></div>
     <div class="half panel" id="education">
       <h2>Education</h2>
       <ol class="school">
@@ -437,8 +557,8 @@ dialog li .i{color:var(--ember)}
     <h2>Skills</h2>
     <div class="bento">
       <div class="skill panel"><h3>Frontend</h3><ul><li><img src="logos/html.svg" width="28" height="28" alt="" loading="lazy">HTML</li><li><img src="logos/css.svg" width="28" height="28" alt="" loading="lazy">CSS</li><li><img src="logos/javascript.svg" width="28" height="28" alt="" loading="lazy">JavaScript</li><li><img src="logos/typescript.svg" width="28" height="28" alt="" loading="lazy">TypeScript</li><li><img src="logos/react.svg" width="28" height="28" alt="" loading="lazy">React</li><li><img src="logos/threejs.svg" width="28" height="28" alt="" loading="lazy">Three.js</li></ul></div>
-      <div class="skill panel"><h3>Backend</h3><ul><li><img src="logos/nodejs.svg" width="28" height="28" alt="" loading="lazy">Node.js</li><li><img src="logos/express.svg" width="28" height="28" alt="" loading="lazy">Express</li><li><img src="logos/python.svg" width="28" height="28" alt="" loading="lazy">Python</li><li><img src="logos/fastapi.svg" width="28" height="28" alt="" loading="lazy">FastAPI</li><li><img src="logos/postgresql.svg" width="28" height="28" alt="" loading="lazy">PostgreSQL</li></ul></div>
-      <div class="skill panel"><h3>Tools</h3><ul><li><img src="logos/git.svg" width="28" height="28" alt="" loading="lazy">Git</li><li><img src="logos/vs-code.svg" width="28" height="28" alt="" loading="lazy">VS Code</li><li><img src="logos/vercel.svg" width="28" height="28" alt="" loading="lazy">Vercel</li><li><img src="logos/render.svg" width="28" height="28" alt="" loading="lazy">Render</li></ul></div>
+      <div class="skill panel"><h3>Backend</h3><ul><li><img src="logos/nodejs.svg" width="28" height="28" alt="" loading="lazy">Node.js</li><li><img src="logos/express.svg" width="28" height="28" alt="" loading="lazy">Express</li><li><img src="logos/python.svg" width="28" height="28" alt="" loading="lazy">Python</li><li><img src="logos/fastapi.svg" width="28" height="28" alt="" loading="lazy">FastAPI</li><li><img src="logos/postgresql.svg" width="28" height="28" alt="" loading="lazy">PostgreSQL</li><li><img src="logos/oracle.svg" width="28" height="28" alt="" loading="lazy">Oracle</li></ul></div>
+      <div class="skill panel"><h3>Tools</h3><ul><li><img src="logos/git.svg" width="28" height="28" alt="" loading="lazy">Git</li><li><img src="logos/github.svg" width="28" height="28" alt="" loading="lazy">GitHub</li><li><img src="logos/vs-code.svg" width="28" height="28" alt="" loading="lazy">VS Code</li><li><img src="logos/vercel.svg" width="28" height="28" alt="" loading="lazy">Vercel</li><li><img src="logos/render.svg" width="28" height="28" alt="" loading="lazy">Render</li><li><img src="logos/neon.svg" width="28" height="28" alt="" loading="lazy">Neon</li></ul></div>
       <div class="skill panel"><h3>Office</h3><ul><li><img src="logos/word.svg" width="28" height="28" alt="" loading="lazy">Word</li><li><img src="logos/excel.svg" width="28" height="28" alt="" loading="lazy">Excel</li><li><img src="logos/powerpoint.svg" width="28" height="28" alt="" loading="lazy">PowerPoint</li></ul></div>
       <div class="skill panel"><h3>Soft skills</h3><ul class="plain"><li>Problem-solving</li><li>Critical thinking</li><li>Teamwork</li><li>Hard-working</li><li>Patience</li></ul></div>
       <div class="skill panel" id="languages"><h3>Languages</h3><ul>
@@ -456,7 +576,7 @@ dialog li .i{color:var(--ember)}
       <li><svg class="i" aria-hidden="true"><use href="#i-brain-circuit"/></svg><h3>Artificial intelligence</h3><p>Exploring AI tools and following how AI is changing software development.</p></li>
       <li><svg class="i" aria-hidden="true"><use href="#i-music"/></svg><h3>Music</h3><p>I post musical instrument videos on <a href="https://www.tiktok.com/" target="_blank" rel="noopener">TikTok</a>.</p></li>
       <li><svg class="i" aria-hidden="true"><use href="#i-gamepad-2"/></svg><h3>Computer games</h3><p>How I unwind and recharge.</p></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-clapperboard"/></svg><h3>Watching movies</h3><p>Films are how I relax, and they inspire my creativity.</p></li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-clapperboard"/></svg><h3>Watching movies</h3><p>Films are how I relax, and they inspire my creativity. I like Doctor Strange, and he inspired the video that opens this site.</p></li>
       <li><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><h3>Internet exploring</h3><p>Always curious about what is new online.</p></li>
     </ul>
   </section>
@@ -468,8 +588,9 @@ dialog li .i{color:var(--ember)}
     <div class="band">
     <h2>Let’s work together</h2>
     <div class="cols">
-      <p>I am based in Phnom Penh, Cambodia, and looking for an internship or IT position, as well as collaborations. Feel free to reach me by phone or Telegram.</p>
+      <p>I am based in Phnom Penh, Cambodia, and looking for an internship or IT position, as well as collaborations. Feel free to reach me by email, phone or Telegram.</p>
       <div>
+        <div class="way mail"><a href="mailto:keumhen18@gmail.com"><small>Email</small>keumhen18<wbr>@gmail.com</a><button class="btn line" type="button" data-copy="keumhen18@gmail.com" aria-label="Copy email address"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
         <div class="way"><a href="tel:+85585990119"><small>Phone</small>085 990 119</a><button class="btn line" type="button" data-copy="085 990 119" aria-label="Copy phone number"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
         <div class="way"><a href="https://t.me/Hen2_2" target="_blank" rel="noopener"><small>Telegram</small>@Hen2_2</a><button class="btn line" type="button" data-copy="@Hen2_2" aria-label="Copy Telegram username"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
         <div class="social"><a class="btn" href="https://github.com/keumhen18-ai" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a><a class="btn" href="https://www.tiktok.com/" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-tiktok"/></svg>TikTok</a></div>
@@ -479,7 +600,10 @@ dialog li .i{color:var(--ember)}
   </section>
 </main>
 
-<footer class="foot">© 2026 Tit Keumhen</footer>
+<footer class="foot">
+  <p>© 2026 Tit Keumhen</p>
+  <p class="credit">The opening video is inspired by <b>Doctor Strange</b>, the Marvel character created by Steve Ditko and Stan Lee. This site is not affiliated with or endorsed by Marvel.</p>
+</footer>
 
 <dialog id="menu" aria-label="Menu">
   <div class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="text" placeholder="Search pages and projects" aria-label="Search pages and projects" autocomplete="off"><button type="button" data-close aria-label="Close menu"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -496,6 +620,7 @@ dialog li .i{color:var(--ember)}
     <li><a href="https://mazechallenge.vercel.app" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-grid-3x3"/></svg>Play Maze Challenge</a></li>
     <li><a href="https://github.com/keumhen18-ai" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>GitHub profile</a></li>
     <li><a href="https://t.me/Hen2_2" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram @Hen2_2</a></li>
+    <li><a href="mailto:keumhen18@gmail.com"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>Email keumhen18@gmail.com</a></li>
     <li><a href="tel:+85585990119"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Call 085 990 119</a></li>
   </ul>
   <p class="none" hidden>Nothing matches. Try “projects” or “contact”.</p>
@@ -523,6 +648,27 @@ $$('main > .hero, main > section').forEach(s => spy.observe(s));
 const watch = (els, fn, opt) => { const io = new IntersectionObserver(es => es.forEach(e => fn(e, io)), opt); els.forEach(x => io.observe(x)); };
 watch($$('[data-loop]'), e => e.target.classList.toggle('live', e.isIntersecting));
 watch($$('section h2, .code'), (e, io) => { if (e.isIntersecting) { io.unobserve(e.target); e.target.classList.add('in'); } }, { rootMargin: '0px 0px -12% 0px' });
+
+/* a graphics card needs a moment the first time it draws each kind of card. Draw one of each now, hidden
+   behind the opening, so that moment is over before anyone scrolls */
+const early = document.createElement('div');
+early.className = 'early'; early.inert = true; early.setAttribute('aria-hidden', 'true');
+['.left', '.hud', '.scan', '.project.wide', '.project:nth-child(2)', '.half', '.code', '#skills .bento', '#education', '.interests', '.tape', '.contact'].forEach(q => {
+  const c = $(q).cloneNode(true);
+  [c, ...$$('[id]', c)].forEach(x => x.removeAttribute('id'));
+  $$('img', c).forEach(i => { i.loading = 'eager'; });
+  early.append(c);
+});
+$('.hero').prepend(early);
+setTimeout(() => early.remove(), 2500);
+/* drawing is done once frames have come smoothly for a moment */
+let last = performance.now(), calm = last;
+requestAnimationFrame(function look(now) {
+  now = performance.now();
+  if (now - last > 40) calm = now;
+  last = now;
+  if (now - calm > 200) window.drawn = true; else requestAnimationFrame(look);
+});
 
 /* menu: button, Ctrl+K or / ; type to filter, arrows to move, Enter to open */
 const menu = $('#menu'), input = $('input', menu), items = $$('li', menu), none = $('.none', menu);
