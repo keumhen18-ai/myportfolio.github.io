@@ -18,6 +18,12 @@
 (d => {
   d.classList.add('js');
   const net = navigator.connection || {}, nav = performance.getEntriesByType('navigation')[0];
+  /* refresh: forget the section and the old scroll position, so the page opens at the top */
+  if (nav && nav.type === 'reload') {
+    history.scrollRestoration = 'manual';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
+  }
   if (!(location.hash || net.saveData || /2g/.test(net.effectiveType) || (nav && nav.type === 'back_forward')
     || matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('film-on', 'film-play');
 })(document.documentElement);
