@@ -12,7 +12,6 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23ff6a1f%22%2F%3E%3Cpath%20d%3D%22M8%2010h16M16%2010v13%22%20stroke%3D%22%23120a05%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="intro-phone.webp" media="(max-width:540px) and (orientation:portrait)" fetchpriority="high">
 <!-- loaded on the side, so the film does not have to wait for the fonts -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@500;800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@500;800&display=swap"></noscript>
@@ -102,8 +101,6 @@ h3{font:500 1.0625rem/1.4 var(--disp);letter-spacing:.01em}
 .film::after{content:"";position:absolute;inset:0 0 auto;height:44px;background:linear-gradient(#000,transparent)}
 .film video{transition:opacity .6s}
 .film video.tall{inset:0;width:100%;height:100%;aspect-ratio:auto;object-position:50% 50%;transform:none!important;transition:opacity .6s!important}
-/* phones: the film's first picture, so there is no black screen while the film loads */
-@media (max-width:540px) and (orientation:portrait){.film-on .film{background:#000 url(intro-phone.webp) 50% 50%/cover no-repeat}.film-on .film::before{top:92%}}
 /* a small orange line while the film loads */
 .film::before{content:"";position:absolute;z-index:1;left:calc(50% - 60px);top:46%;width:120px;height:2px;opacity:0;background:linear-gradient(90deg,transparent,#ff8a24 30%,#ffd08a 50%,#ff8a24 70%,transparent)}
 .film-play .hero .film:not(.run)::before{animation:load 1.1s .15s ease-in-out infinite!important;animation-play-state:running!important}
@@ -396,6 +393,13 @@ dialog li .i{color:var(--ember)}
       /* by screen; the real download speed is checked in start(), browsers' own estimates are unreliable */
       let size = /[23]g/.test(net.effectiveType) ? '720' : innerWidth <= 720 || px < 2100 ? '1080' : px < 3400 ? '1440' : '4k';
       const tall = innerWidth <= 540 && innerHeight > innerWidth;
+      /* phones: a sharp film cut to their shape, or a light one on a slow connection */
+      let hd = tall && devicePixelRatio >= 2 && !/[23]g/.test(net.effectiveType);
+      if (hd) size = '1440';
+      const KB = [2,184,569,1008,1467,1938,2330,2836,3105,3310,3444,3588,3628];     /* of the sharp film, needed by each half second */
+      const at = t => { const i = Math.min(t * 2 | 0, KB.length - 2); return KB[i] + (KB[i + 1] - KB[i]) * Math.min(1, t * 2 - i); };
+      /* seconds to wait before the sharp film can play through without stopping */
+      const hold = (got, sec) => Math.max(...KB.map((k, i) => (k - at(got)) / (at(got) / sec) - i / 2));
       let loop, soon, over = false, seen = true;
 
       const addLoop = () => {
@@ -428,7 +432,7 @@ dialog li .i{color:var(--ember)}
           clearInterval(light);
           if (size !== '720' && q.droppedVideoFrames > q.totalVideoFrames * .2) {
             const at = loop.currentTime;
-            size = '720'; loop.src = 'loop-720.mp4'; loop.currentTime = at;
+            size = tall && size === '1440' ? '1080' : '720'; loop.src = 'loop-' + size + '.mp4'; loop.currentTime = at;
             if (seen) loop.play().catch(() => {});
           }
         }, 1000);
@@ -441,26 +445,35 @@ dialog li .i{color:var(--ember)}
         v.muted = true;
         v.preload = 'auto';
         v.classList.toggle('tall', tall);
-        v.src = tall ? 'intro-phone.mp4' : 'intro-' + size + '.mp4#t=0.3';
-        const began = performance.now();
+        v.src = tall ? hd ? 'intro-phone-hd.mp4' : 'intro-phone-light.mp4' : 'intro-' + size + '.mp4';
+        let began = performance.now();
         let rests = false;                            /* some phones stop loading until the film is asked to play */
         v.addEventListener('suspend', () => { rests = true; });
         const slow = setTimeout(finish, 5000);
         /* clearly too slow for this size: switch to the light file early instead of making people wait */
         const check = setTimeout(() => {
           const got = v.buffered.length ? v.buffered.end(v.buffered.length - 1) / v.duration : 0;
-          if (!tall && size !== '720' && v.paused && got < .12) { size = '720'; v.src = 'intro-720.mp4#t=0.3'; }
-        }, 800);
+          if (!tall && size !== '720' && v.paused && got < .12) { size = '720'; v.src = 'intro-720.mp4'; }
+          if (hd && v.paused && !(got && hold(got * v.duration, (performance.now() - began) / 1000) < .9)) light();
+        }, hd ? 1300 : 800);
+        const light = () => { hd = false; size = '1080'; began = performance.now(); v.src = 'intro-phone-light.mp4'; if (iphone) v.play().catch(() => {}); };
+        /* iPhones load a film only once it is asked to play, and judge for themselves when it can */
+        const iphone = tall && /iPhone|iPod/.test(navigator.userAgent);
+        if (iphone) {
+          clearTimeout(check);
+          v.play().catch(e => { if (e.name === 'NotAllowedError') finish(); });
+          setTimeout(() => { if (hd && !over && !film.classList.contains('run')) light(); }, 2500);
+        }
         /* start as soon as the rest will arrive in time, so it never stutters, and once the words are drawn */
-        const latest = began + (tall ? 2200 : 1200);  /* phones have a picture to look at meanwhile */
+        const latest = began + (tall ? 900 : 1200);
         const ready = setInterval(() => {
           const now = performance.now();
           if (!over && !window.drawn && now < latest) return;
           const got = v.buffered.length ? v.buffered.end(v.buffered.length - 1) : 0;
           const rest = (v.duration - got) * (now - began) / 1000 / got;      /* seconds until all of it is here */
-          if (!over && !(rests || v.readyState > 2 && (got >= 1.6 || got >= .4 && rest < v.duration * .7))) return;
+          if (!over && !(rests && !hd || v.readyState > 2 && (hd ? got >= .3 && hold(got, (now - began) / 1000) < .1 : got >= 1.6 || got >= .4 && rest < v.duration * .7))) return;
           clearInterval(ready);
-          if (!over) v.play().catch(finish);
+          if (!over && v.paused) v.play().catch(finish);
         }, 60);
         /* fetch the loop only once the film itself has arrived */
         const next = setInterval(() => { if (over || v.buffered.length && v.buffered.end(v.buffered.length - 1) > v.duration - .3) { clearInterval(next); addLoop(); } }, 250);
@@ -687,7 +700,8 @@ const draw = q => {
   early.append(c);
 };
 const cards = ['.project.wide', '.project:nth-child(2)', '.half', '.code', '#skills .bento', '#education', '.interests', '.tape', '.contact'];
-['.left', '.hud', '.scan'].forEach(draw);
+const small = innerWidth <= 540 && innerHeight > innerWidth;
+if (!small) ['.left', '.hud', '.scan'].forEach(draw);
 $('.hero').prepend(early);
 const wait = setInterval(() => {
   if (document.documentElement.classList.contains('film-play')) return;
